@@ -5,7 +5,15 @@ import { test as base, expect } from '@playwright/test';
  * When the suite runs on a weekend, the browser clock is moved back to Friday
  * (same time of day) so every spec sees a school day. Weekdays are untouched.
  */
-export const test = base.extend<{ schoolDay: void; notificationOffer: boolean; quietOffer: void }>({
+export const test = base.extend<{ schoolDay: void; notificationOffer: boolean; quietOffer: void; showWalkthrough: boolean; quietWalkthrough: void }>({
+  showWalkthrough: [false, { option: true }],
+  quietWalkthrough: [
+    async ({ page, showWalkthrough }, use) => {
+      if (!showWalkthrough) await page.addInitScript(() => localStorage.setItem('kidu.walkthrough', 'done'));
+      await use();
+    },
+    { auto: true },
+  ],
   // The "turn on notifications?" offer (after saving a timed task) is answered
   // up front, so it doesn't pop over other specs. Opt in with test.use({ notificationOffer: true }).
   notificationOffer: [false, { option: true }],

@@ -32,6 +32,8 @@ import { dismissInstallInvite, installInviteDismissed, useInstallState } from '.
 import { AboutModal } from './components/app/AboutModal';
 import { InstallBanner } from './components/app/InstallBanner';
 import { WhatsNewModal } from './components/app/WhatsNewModal';
+import { FirstRunWalkthrough } from './components/app/FirstRunWalkthrough';
+import { dismissWalkthrough, shouldShowWalkthrough } from './services/walkthrough';
 
 /**
  * Trophies waiting to be revealed, one full-screen reveal at a time. A new
@@ -74,6 +76,7 @@ export default function App() {
   // "About" window and the invitation to install the app
   const install = useInstallState();
   const [showAbout, setShowAbout] = useState(false);
+  const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [installDismissed, setInstallDismissed] = useState(() => installInviteDismissed());
 
   // Ask the browser to keep our data (no automatic eviction)
@@ -84,6 +87,7 @@ export default function App() {
   // Seed DB on mount
   useEffect(() => {
     seedDatabase().then(({ freshInstall }) => {
+      setShowWalkthrough(shouldShowWalkthrough(freshInstall));
       setWhatsNew(changesSince(previousVersion(lastSeenVersion, freshInstall)));
       saveLastSeenVersion(APP_VERSION);
       setDbSeeded(true);
@@ -203,7 +207,7 @@ export default function App() {
     tasks,
     today: todayStr,
     language: settings?.language ?? 'fr',
-    paused: parentMode || calm !== null || emotionsHub !== null || storyOpen, // no reminder in the emotions space or during a story
+    paused: parentMode || calm !== null || emotionsHub !== null || storyOpen || showWalkthrough,
   });
   snoozeRef.current = reminders.snooze;
   const lateCounts: Record<string, number> = {};
@@ -613,11 +617,31 @@ export default function App() {
       )}
 
       {showAbout && !activeProfile && (
-        <AboutModal language={activeLang} install={install} appUpdate={appUpdate} onClose={() => setShowAbout(false)} />
+        <AboutModal
+          language={activeLang}
+          install={install}
+          appUpdate={appUpdate}
+          onClose={() => setShowAbout(false)}
+          onShowWalkthrough={() => {
+            setShowAbout(false);
+            setShowWalkthrough(true);
+          }}
+        />
+      )}
+
+      {showWalkthrough && onHome && !pinPrompt && !calm && !emotionsHub && !storyOpen && !muteAsk && (
+        <FirstRunWalkthrough
+          language={activeLang}
+          onClose={(openParent) => {
+            dismissWalkthrough();
+            setShowWalkthrough(false);
+            if (openParent) setPinPrompt(true);
+          }}
+        />
       )}
 
       {/* After an update: what changed (on the selection screen only) */}
-      {whatsNew.length > 0 && !activeProfile && (
+      {whatsNew.length > 0 && !activeProfile && !showWalkthrough && !pinPrompt && (
         <WhatsNewModal entries={whatsNew} language={activeLang} onClose={() => setWhatsNew([])} />
       )}
       {updateBanner}

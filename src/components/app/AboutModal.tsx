@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import { Compass, Download, RefreshCw } from 'lucide-react';
 import { APP_VERSION, CHANGELOG } from '../../domain/changelog';
 import { translate, Language } from '../../i18n/dictionary';
 import { Modal } from '../../ui/Overlay';
@@ -12,11 +12,12 @@ interface AboutModalProps {
   language: Language;
   install: InstallState;
   appUpdate?: AppUpdate;
+  onShowWalkthrough: () => void;
   onClose: () => void;
 }
 
 /** App name, version, install / update actions and the version history. Open to everyone (no PIN). */
-export const AboutModal: React.FC<AboutModalProps> = ({ language, install, appUpdate, onClose }) => {
+export const AboutModal: React.FC<AboutModalProps> = ({ language, install, appUpdate, onShowWalkthrough, onClose }) => {
   const title = translate('about.title', language);
   return (
     <Modal
@@ -39,6 +40,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({ language, install, appUp
       </div>
 
       <div className="flex flex-col gap-2">
+        <button type="button" onClick={onShowWalkthrough} className={buttonClass('secondary', 'sm', 'self-start')}>
+          <Compass className="w-4 h-4" aria-hidden="true" />
+          {translate('walkthrough.replay', language)}
+        </button>
         {install.kind === 'available' && (
           <button type="button" onClick={() => promptInstall()} className={buttonClass('primary', 'md', 'self-start')}>
             <Download className="w-4 h-4" />
