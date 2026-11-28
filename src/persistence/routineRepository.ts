@@ -305,5 +305,6 @@ export const routineRepository = {
     await db.tasks.clear();
     await db.settings.clear();
     await db.emotionLogs.clear();
+    await db.books.clear();
   }
 };

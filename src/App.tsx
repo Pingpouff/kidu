@@ -45,6 +45,8 @@ const Celebration = lazy(() => import('./components/rewards/Celebration').then((
 // "Mes émotions": loaded on demand, the routine's start-up stays as light as before
 const CalmCorner = lazy(() => import('./features/emotions/components/CalmCorner'));
 const EmotionsHub = lazy(() => import('./features/emotions/components/EmotionsHub'));
+// "Histoires": picture books imported by a parent, loaded on demand
+const StoryCorner = lazy(() => import('./features/stories/components/StoryCorner'));
 
 export default function App() {
   const [dbSeeded, setDbSeeded] = useState(false);
@@ -54,6 +56,7 @@ export default function App() {
   const [calm, setCalm] = useState<{ childId?: string } | null>(null);
   // A child's emotions space ("Comment je me sens", toolbox)
   const [emotionsHub, setEmotionsHub] = useState<{ childId: string; initial: 'hub' | 'checkin' } | null>(null);
+  const [storyOpen, setStoryOpen] = useState(false);
   const [inviteDismissed, setInviteDismissed] = useState(0); // re-reads the dismissal after "Pas ce soir"
   const [pinPrompt, setPinPrompt] = useState(false);
   // A parent stops reminders for tonight (PIN): some children, or all when undefined
@@ -99,6 +102,7 @@ export default function App() {
   const allSessions = useRef<RoutineSession[]>([]);
   if (homeSessions) allSessions.current = homeSessions;
   const settings = useLiveQuery(() => db.settings.get('current'));
+  const bookCount = useLiveQuery(() => db.books.count()) ?? 0;
 
   // Apply the parent's sound / voice / song / animation preferences
   const feedback = settings?.feedback;
@@ -199,7 +203,7 @@ export default function App() {
     tasks,
     today: todayStr,
     language: settings?.language ?? 'fr',
-    paused: parentMode || calm !== null || emotionsHub !== null, // no reminder in the emotions space
+    paused: parentMode || calm !== null || emotionsHub !== null || storyOpen, // no reminder in the emotions space or during a story
   });
   snoozeRef.current = reminders.snooze;
   const lateCounts: Record<string, number> = {};
@@ -229,12 +233,13 @@ export default function App() {
   const openEmotions = emotions.enabled ? (childId: string, initial: 'hub' | 'checkin' = 'hub') => setEmotionsHub({ childId, initial }) : undefined;
   const bedtimeDone =
     !!activeSession && getRoutinePhases(activeSession, tasks).some((p) => p.category === 'bedtime' && p.isCompleted);
+  // Bedtime done: one invitation, offering "how I feel" and / or a story
+  const inviteCheckIn = !!openEmotions && emotions.eveningCheckIn && checkInsToday === 0;
+  const inviteStory = bookCount > 0;
   const showEveningInvite =
-    !!openEmotions &&
-    emotions.eveningCheckIn &&
+    (inviteCheckIn || inviteStory) &&
     !!activeProfile &&
     bedtimeDone &&
-    checkInsToday === 0 &&
     !celebrationActive &&
     inviteDismissed >= 0 &&
     !eveningInviteDismissed(activeProfile.id, todayStr);
@@ -524,7 +529,16 @@ export default function App() {
           eveningInvite={
             showEveningInvite
               ? {
-                  onGo: () => openEmotions(activeProfile.id, 'checkin'),
+                  ...(inviteCheckIn && openEmotions ? { onGo: () => openEmotions(activeProfile.id, 'checkin') } : {}),
+                  ...(inviteStory
+                    ? {
+                        onStory: () => {
+                          dismissEveningInvite(activeProfile.id, todayStr);
+                          setInviteDismissed((n) => n + 1);
+                          setStoryOpen(true);
+                        },
+                      }
+                    : {}),
                   onLater: () => {
                     dismissEveningInvite(activeProfile.id, todayStr);
                     setInviteDismissed((n) => n + 1);
@@ -546,6 +560,7 @@ export default function App() {
           today={todayStr}
           onShowAbout={() => setShowAbout(true)}
           onOpenCalm={openCalm && (() => openCalm())}
+          onOpenStories={bookCount > 0 ? () => setStoryOpen(true) : undefined}
           onOpenEmotions={openEmotions && ((childId: string) => openEmotions(childId))}
           onMuteReminders={() => setMuteAsk({})}
           onUnmuteReminders={() => void routineRepository.unmuteReminders()}
@@ -577,6 +592,12 @@ export default function App() {
               setCalm({ childId: emotionsHub.childId });
             }}
           />
+        </Suspense>
+      )}
+
+      {storyOpen && (
+        <Suspense fallback={null}>
+          <StoryCorner language={activeLang} onClose={() => setStoryOpen(false)} />
         </Suspense>
       )}
 

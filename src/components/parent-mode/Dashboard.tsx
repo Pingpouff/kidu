@@ -11,9 +11,10 @@ import { SettingsPanel } from './SettingsPanel';
 import { ShopManager } from './ShopManager';
 import { shopItems } from '../../domain/rewards';
 import { ShopItem } from '../../domain/models';
-import { LogOut, LayoutGrid, Users, Calendar, Gift, Smile, Settings as Gear, MoreHorizontal } from 'lucide-react';
+import { LogOut, LayoutGrid, Users, Calendar, Gift, Smile, BookOpen, Settings as Gear, MoreHorizontal } from 'lucide-react';
 import { Overlay } from '../../ui/Overlay';
 import { EmotionsPanel } from '../../features/emotions/components/parent/EmotionsPanel';
+import { StoriesPanel } from '../../features/stories/components/parent/StoriesPanel';
 import { emotionSettings } from '../../features/emotions/domain/settings';
 import { buttonClass } from '../../ui/styles';
 import { CardHistory } from './CardHistory';
@@ -60,7 +61,7 @@ interface DashboardProps {
 /** Destinations in the phone / tablet bottom bar (Material: 3 to 5) */
 const BAR_MAX = 5;
 
-type TabId = 'tasks' | 'children' | 'shop' | 'history' | 'emotions' | 'settings';
+type TabId = 'tasks' | 'children' | 'shop' | 'history' | 'emotions' | 'stories' | 'settings';
 
 export const Dashboard: React.FC<DashboardProps> = ({
   profiles,
@@ -108,6 +109,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     ...(emotionSettings(settings).enabled
       ? [{ id: 'emotions', label: translate('parent.tab.emotions', language), short: translate('parent.tab.emotions', language), icon: Smile } as const]
       : []),
+    { id: 'stories', label: translate('parent.tab.stories', language), short: translate('parent.tab.stories', language), icon: BookOpen },
     { id: 'settings', label: translate('parent.tab.settings', language), short: translate('parent.tab.settings_short', language), icon: Gear },
   ] as const;
   const overflow = navigationItems.length > BAR_MAX;
@@ -328,6 +330,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             )}
             {activeTab === 'emotions' && <EmotionsPanel profiles={profiles} settings={settings} language={language} />}
+            {activeTab === 'stories' && <StoriesPanel language={language} />}
             {activeTab === 'settings' && (
               <SettingsPanel
                 settings={settings}

@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { ChildProfile, TaskDefinition, RoutineSession, HistoryEntry, ParentSettings, DEFAULT_FEEDBACK, EmotionLog } from '../domain/models';
 import { DEFAULT_STARS_PER_MEDAL, defaultShop } from '../domain/rewards';
+import type { StoryBook } from '../features/stories/domain/book';
 
 export class RoutineDatabase extends Dexie {
   profiles!: Table<ChildProfile, string>;
@@ -9,6 +10,8 @@ export class RoutineDatabase extends Dexie {
   history!: Table<HistoryEntry, string>;
   settings!: Table<ParentSettings, string>;
   emotionLogs!: Table<EmotionLog, string>;
+  /** Picture books imported by a parent (device only, not in backups) */
+  books!: Table<StoryBook, string>;
 
   constructor() {
     super('ChildrenEveningRoutineDB');
@@ -42,6 +45,10 @@ export class RoutineDatabase extends Dexie {
         .modify((t) => {
           t.schedule = 'school';
         });
+    });
+    // v5: "Histoires", picture books imported from EPUB files
+    this.version(5).stores({
+      books: 'id, addedAt',
     });
   }
 }

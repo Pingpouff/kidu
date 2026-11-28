@@ -201,6 +201,19 @@ html.paper {
   animation: medal-rays 12s linear infinite;
 }
 
+/* "Histoires": a calm night page, the next page fades in (nothing loops) */
+.story-night {
+  background: radial-gradient(ellipse at 50% 0%, #2a3170 0%, #161b45 55%, #0e1230 100%);
+  color: #f4f1ff;
+}
+@keyframes story-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.story-page-in {
+  animation: story-page-in 0.25s ease-out both;
+}
+
 @keyframes fade-up {
   from { transform: translateY(16px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -454,6 +467,7 @@ html.paper {
 
 /* Reduced motion: device setting OR parent's "reduced animations" setting */
 @media (prefers-reduced-motion: reduce) {
+  .story-page-in,
   .animate-task-pop,
   .particle,
   .cheer,
@@ -490,6 +504,7 @@ html.paper {
 .reduce-motion .animate-task-pop,
 .reduce-motion .animate-medal-reveal,
 .reduce-motion .animate-fade-up,
+.reduce-motion .story-page-in,
 .reduce-motion .animate-card-flip-in,
 .reduce-motion .animate-wiggle,
 .reduce-motion .animate-chosen,

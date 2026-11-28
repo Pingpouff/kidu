@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Picture books are private: never commit a book (tools/picture-book/README.md)
+*.epub
+books/

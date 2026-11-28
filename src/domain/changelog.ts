@@ -16,6 +16,22 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.15.0',
+    date: '2026-11-17',
+    changes: {
+      fr: [
+        'Nouveau : 📖 Histoires. Ajoutez des livres d\'images (fichiers EPUB) dans le Mode Parent ; les enfants les regardent depuis l\'écran d\'accueil ou une fois la routine du soir finie, même sans connexion.',
+        'Grandes images, texte lisible, on tourne les pages en glissant le doigt ou avec les flèches.',
+        'Les livres restent sur l\'appareil : ils ne sont pas inclus dans les sauvegardes, gardez le fichier .epub.',
+      ],
+      en: [
+        'New: 📖 Stories. Add picture books (EPUB files) in Parent Mode; children look at them from the home screen or once the bedtime routine is done, even offline.',
+        'Big pictures, readable text, swipe or use the arrows to turn pages.',
+        'Books stay on the device: they are not included in backups, keep the .epub file.',
+      ],
+    },
+  },
+  {
     version: '1.14.0',
     date: '2026-11-16',
     changes: {

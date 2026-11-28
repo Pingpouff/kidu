@@ -24,6 +24,12 @@ export const TIME_ICONS = {
   timeUp: '⌛',
 } as const;
 
+/** Spaces children open by themselves */
+export const PLACE_ICONS = {
+  /** "Histoires": picture books */
+  story: '📖',
+} as const;
+
 /** Colors of each state, the same as the board columns (yellow, amber, emerald). */
 export const STATUS_TONES = {
   todo: 'bg-yellow-500/20 border-yellow-500/40',

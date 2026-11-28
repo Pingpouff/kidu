@@ -1,0 +1,23 @@
+{
+  "title": "Sample picture book",
+  "language": "en",
+  "author": "Kidu",
+  "cover": 1,
+  "pages": [
+    {
+      "photo": "photo.png",
+      "corners": [[110, 60], [690, 90], [670, 560], [90, 530]],
+      "size": [580, 470],
+      "alt": "A yellow sun on a page",
+      "text": "Once upon a time, a little sun\ndid not want to go to bed.\n\n— One more game!"
+    },
+    {
+      "photo": "photo.png",
+      "corners": [[110, 60], [690, 90], [670, 560], [90, 530]],
+      "size": [580, 470],
+      "crop": [180, 100, 420, 340],
+      "alt": "The sun, closer",
+      "text": "Good night, little sun!"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ import { unspentBadges } from '../../domain/rewards';
 import { fireConfetti, richMotion } from '../../services/effects';
 import { ArrowLeft, Settings, RotateCcw } from 'lucide-react';
 import { childTheme } from '../../ui/theme';
-import { STATUS_ICONS } from '../../ui/statusIcons';
+import { PLACE_ICONS, STATUS_ICONS } from '../../ui/statusIcons';
 import { CONFETTI_Z } from '../../ui/layers';
 import { useConfirmTap } from '../../ui/useConfirmTap';
 import { CardColor } from '../../domain/models';
@@ -61,7 +61,8 @@ interface RoutineBoardProps {
   /** Today is a holiday or a rest day for this child (set by a parent) */
   dayKind?: 'holidays' | 'off';
   /** Bedtime is done: gently offer "Comment je me sens" ("Mes émotions") */
-  eveningInvite?: { onGo: () => void; onLater: () => void };
+  /** Bedtime done: "how I feel" (onGo) and / or a story (onStory) */
+  eveningInvite?: { onGo?: () => void; onStory?: () => void; onLater: () => void };
 }
 
 /** Tap-to-progress order */
@@ -625,21 +626,38 @@ export const RoutineBoard: React.FC<RoutineBoardProps> = ({
           <Swipeable
             onDismiss={eveningInvite.onLater}
             role="region"
-            aria-label={translate('emo.evening.title', language)}
+            aria-label={translate(eveningInvite.onGo ? 'emo.evening.title' : 'story.invite.title', language)}
             data-testid="evening-invite"
             className="emo-twilight pointer-events-auto w-full max-w-[34rem] rounded-3xl border border-[#E9E4FA]/25 shadow-2xl p-4 flex items-center gap-4"
           >
-            <OwlGlyph className="w-16 h-[4.6rem] shrink-0" />
+            {eveningInvite.onGo ? (
+              <OwlGlyph className="w-16 h-[4.6rem] shrink-0" />
+            ) : (
+              <span className="text-6xl leading-none shrink-0" aria-hidden="true">
+                {PLACE_ICONS.story}
+              </span>
+            )}
             <div className="flex-1 flex flex-col gap-3">
-              <p className="text-lg sm:text-xl font-extrabold">{translate('emo.evening.title', language)}</p>
+              <p className="text-lg sm:text-xl font-extrabold">{translate(eveningInvite.onGo ? 'emo.evening.title' : 'story.invite.title', language)}</p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={eveningInvite.onGo}
-                  data-testid="evening-invite-go"
-                  className="min-h-[48px] px-5 rounded-full bg-[#9EE6D8] text-[#16302B] font-extrabold"
-                >
-                  {translate('emo.evening.go', language)}
-                </button>
+                {eveningInvite.onGo && (
+                  <button
+                    onClick={eveningInvite.onGo}
+                    data-testid="evening-invite-go"
+                    className="min-h-[48px] px-5 rounded-full bg-[#9EE6D8] text-[#16302B] font-extrabold"
+                  >
+                    {translate('emo.evening.go', language)}
+                  </button>
+                )}
+                {eveningInvite.onStory && (
+                  <button
+                    onClick={eveningInvite.onStory}
+                    data-testid="evening-invite-story"
+                    className="min-h-[48px] px-5 rounded-full bg-[#FBE7A1] text-[#3A2A05] font-extrabold flex items-center gap-2"
+                  >
+                    <span aria-hidden="true">{PLACE_ICONS.story}</span> {translate('story.invite.go', language)}
+                  </button>
+                )}
                 <button
                   onClick={eveningInvite.onLater}
                   data-testid="evening-invite-later"

@@ -7,7 +7,7 @@ import { translate, taskLabel, Language } from '../../i18n/dictionary';
 import { Info, Settings } from 'lucide-react';
 import { CloudGlyph } from '../../features/emotions/art/CloudGlyph';
 import { OwlGlyph } from '../../features/emotions/art/OwlGlyph';
-import { TIME_ICONS } from '../../ui/statusIcons';
+import { PLACE_ICONS, TIME_ICONS } from '../../ui/statusIcons';
 
 interface ProfileSelectorProps {
   profiles: ChildProfile[];
@@ -27,6 +27,8 @@ interface ProfileSelectorProps {
   banner?: React.ReactNode;
   /** Opens the calm corner ("Mes émotions"), no PIN; missing when the parent turned it off */
   onOpenCalm?: () => void;
+  /** Opens the picture books ("Histoires"); missing when there is no book */
+  onOpenStories?: () => void;
   /** Opens a child's emotions space ("Comment je me sens") */
   onOpenEmotions?: (childId: string) => void;
   /** A parent stops every reminder for tonight (PIN asked by the caller) */
@@ -58,6 +60,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   onShowAbout,
   banner,
   onOpenCalm,
+  onOpenStories,
   onOpenEmotions,
   onMuteReminders,
   onUnmuteReminders,
@@ -143,6 +146,19 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
         <h1 className="text-3xl md:text-5xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-indigo-300 paper:from-amber-600 paper:via-pink-600 paper:to-indigo-600 drop-shadow">
           {translate(greetingKey(new Date(now).getHours()), language)}
         </h1>
+
+        {onOpenStories && (
+          <button
+            onClick={onOpenStories}
+            data-testid="stories-button"
+            className="-mt-3 flex items-center gap-3 min-h-[60px] pl-4 pr-6 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 paper:bg-snow paper:border-amber-900/15 font-extrabold text-lg sm:text-xl text-white shadow-lg transition-colors"
+          >
+            <span className="text-3xl leading-none" aria-hidden="true">
+              {PLACE_ICONS.story}
+            </span>
+            {translate('story.button', language)}
+          </button>
+        )}
 
         <div className="flex flex-wrap justify-center gap-6 w-full">
           {profiles.map((profile) => {
